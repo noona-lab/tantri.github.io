@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Happy Birthday Taufik 🌸</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font-family: 'Georgia', serif; background: #fdf8f4; }
+
+  #app { width: 100%; height: 100vh; overflow: hidden; position: relative; }
+
+  .slide { display: none; width: 100%; height: 100vh; position: relative; flex-direction: column; align-items: center; justify-content: center; padding: 56px 20px 80px; text-align: center; }
+  .slide.active { display: flex; }
+
+  .nav-btn { position: fixed; bottom: 24px; background: rgba(255,255,255,0.9); border: 1px solid #d4a0a8; border-radius: 50%; width: 48px; height: 48px; font-size: 22px; cursor: pointer; z-index: 100; display: flex; align-items: center; justify-content: center; color: #9a6070; }
+  #btn-prev { left: 20px; }
+  #btn-next { right: 20px; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .dots { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; z-index: 100; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #d4b0b8; transition: background 0.3s, transform 0.3s; cursor: pointer; }
+  .dot.active { background: #9a6070; transform: scale(1.35); }
+
+  /* Music bar */
+  #music-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(253,246,240,0.97); border-bottom: 0.5px solid #e8d0cc; padding: 9px 16px; display: flex; align-items: center; gap: 10px; }
+  .note { font-size: 15px; color: #9a6070; animation: noteBounce 1.2s ease-in-out infinite; }
+  .song-title { font-size: 12px; color: #5a3040; font-style: italic; }
+  .song-artist { font-size: 11px; color: #b8a0a4; }
+  .toggle-btn { background: none; border: 1px solid #d4a0a8; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; color: #9a6070; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* SLIDE 1 */
+  #slide-1 { background: #fdf6f0; }
+  #confetti-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+  .s1-hello { font-size: clamp(36px, 11vw, 52px); font-weight: 400; color: #5a3040; letter-spacing: 1px; opacity: 0; transform: scale(0.75); animation: helloIn 1.8s cubic-bezier(0.16,1,0.3,1) 0.4s forwards; position: relative; z-index: 2; }
+  .s1-name { font-size: clamp(24px, 8vw, 36px); font-weight: 400; color: #b8866a; letter-spacing: 6px; opacity: 0; animation: fadeUp 1s ease 2s forwards; margin-top: 8px; position: relative; z-index: 2; }
+  .s1-line { width: 60px; height: 1px; background: linear-gradient(90deg, transparent, #c4a882, transparent); margin: 20px auto 0; opacity: 0; animation: fadeUp 1s ease 2.4s forwards; position: relative; z-index: 2; }
+
+  /* SLIDE 2 */
+  #slide-2 { background: linear-gradient(180deg, #b8d8ea 0%, #e8f4f8 55%, #fdf6f0 100%); padding-top: 56px; }
+  .slide2-caption { font-size: 15px; color: #7a6065; margin-top: 12px; font-style: italic; opacity: 0; animation: fadeUp 1s ease 0.5s forwards; }
+
+  /* SLIDE 3 */
+  #slide-3 { background: linear-gradient(135deg, #fdf6f0, #faf0f2); }
+  .gift-circle { width: 110px; height: 110px; border-radius: 50%; background: #f5e8e0; border: 2px solid #d4a882; display: flex; align-items: center; justify-content: center; font-size: 48px; animation: pulse 2.5s ease-in-out infinite; margin-bottom: 24px; }
+  .from-text { font-size: clamp(18px, 5vw, 24px); color: #5a3040; font-weight: 400; opacity: 0; animation: fadeUp 0.8s ease 0.3s forwards; line-height: 1.6; }
+  .from-sub { font-size: 14px; color: #b8866a; opacity: 0; animation: fadeUp 0.8s ease 0.7s forwards; margin-top: 8px; font-style: italic; }
+
+  /* SLIDE 4 */
+  #slide-4 { background: linear-gradient(135deg, #fdf6f0, #faf0f2); }
+  .open-btn { background: #9a6070; color: #fff5f0; border: none; border-radius: 50px; padding: 14px 44px; font-size: 18px; font-family: 'Georgia', serif; cursor: pointer; letter-spacing: 3px; animation: glowBtn 2.5s ease-in-out infinite; }
+  .open-hint { font-size: 12px; color: #b8a0a4; margin-top: 12px; font-style: italic; }
+
+  /* SLIDE 5 */
+  #slide-5 { background: #fdf6f0; overflow-y: auto; }
+  .letter-paper { background: white; border-radius: 10px; padding: 28px 22px; max-width: 360px; width: 100%; border: 1px solid #e8d0cc; box-shadow: 0 6px 24px rgba(90,48,64,0.08); text-align: left; position: relative; overflow: hidden; animation: letterOpen 0.8s cubic-bezier(0.16,1,0.3,1) 0.2s both; margin: 8px 0; }
+  .letter-paper::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #c4a882, #d4908a, #c4a882); }
+  .letter-date { font-size: 12px; color: #b8a0a4; margin-bottom: 16px; font-style: italic; }
+  .letter-body { font-size: 15px; color: #4a3038; line-height: 1.85; }
+  .letter-body p { margin-bottom: 12px; }
+  .letter-sign { margin-top: 20px; font-size: 15px; color: #9a6070; font-style: italic; }
+  .heart-deco { position: absolute; right: 16px; top: 14px; font-size: 18px; animation: beatHeart 1.4s ease-in-out infinite; }
+
+  /* SLIDE 6 & 7 */
+  .photo-slide { background: #fdf6f0; }
+  .photo-frame { width: min(280px, 75vw); height: min(280px, 75vw); border-radius: 14px; border: 2px solid #d4b0a8; background: #f5ece8; display: flex; align-items: center; justify-content: center; flex-direction: column; overflow: hidden; margin-bottom: 14px; }
+  .photo-frame img { width:100%; height:100%; object-fit:cover; }
+  .photo-placeholder { font-size: 44px; margin-bottom: 8px; }
+  .photo-placeholder-text { font-size: 13px; color: #b8a0a4; font-style: italic; }
+  .photo-caption { font-size: 14px; color: #9a6070; font-style: italic; }
+  .upload-label { background: transparent; border: 1px dashed #c4a882; border-radius: 8px; padding: 8px 20px; font-size: 12px; color: #9a6870; cursor: pointer; margin-top: 10px; display: inline-block; font-family: sans-serif; }
+
+  /* SLIDE 8 */
+  #slide-8 { background: #fdf6f0; }
+  .video-frame { width: min(320px, 90vw); height: min(200px, 50vw); border-radius: 14px; background: #2a1e22; display: flex; align-items: center; justify-content: center; flex-direction: column; border: 2px solid #d4b0a8; margin-bottom: 14px; overflow: hidden; }
+  .play-btn-big { width: 58px; height: 58px; border-radius: 50%; background: rgba(154,96,112,0.85); display: flex; align-items: center; justify-content: center; cursor: pointer; animation: pulse 2.5s ease-in-out infinite; border: none; }
+  .play-icon { color: white; font-size: 24px; margin-left: 4px; }
+  .video-placeholder-text { color: rgba(255,255,255,0.55); font-size: 13px; margin-top: 10px; font-style: italic; }
+
+  /* SLIDE 9 */
+  #slide-9 { background: #fdf6f0; }
+  .s9-deco-top { position: absolute; top: 44px; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, #c4a882, #d4908a, #c4a882, transparent); }
+  .s9-ornament { font-size: 18px; letter-spacing: 12px; color: #c4a882; opacity: 0; animation: fadeUp 1s ease 0.1s forwards; margin-bottom: 28px; }
+  .s9-quote { font-size: clamp(16px, 4.5vw, 19px); color: #5a3040; line-height: 1.9; font-style: italic; opacity: 0; animation: fadeUp 1s ease 0.4s forwards; max-width: 300px; position: relative; padding-left: 16px; }
+  .s9-quote::before { content: '\201C'; font-size: 52px; color: #d4a882; position: absolute; top: -20px; left: -10px; font-style: normal; line-height: 1; }
+  .s9-sign { font-size: 16px; color: #9a6070; margin-top: 28px; font-style: italic; opacity: 0; animation: fadeUp 1s ease 1s forwards; }
+  .s9-divider { width: 40px; height: 1px; background: #c4a882; margin: 20px auto 0; opacity: 0; animation: fadeUp 1s ease 1.3s forwards; }
+
+  @keyframes helloIn { 0%{opacity:0;transform:scale(0.75)} 100%{opacity:1;transform:scale(1)} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+  @keyframes glowBtn { 0%,100%{box-shadow:0 4px 18px rgba(154,96,112,0.3)} 50%{box-shadow:0 4px 28px rgba(154,96,112,0.55)} }
+  @keyframes letterOpen { from{opacity:0;transform:translateY(36px) scaleY(0.85)} to{opacity:1;transform:translateY(0) scaleY(1)} }
+  @keyframes beatHeart { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+  @keyframes floatEnv { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  @keyframes birdFloat { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-10px)} }
+  @keyframes swingEnv { 0%{transform:rotate(-7deg)} 100%{transform:rotate(7deg)} }
+  @keyframes noteBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- Music bar -->
+  <div id="music-bar">
+    <span class="note" id="musicNote">♪</span>
+    <div style="flex:1">
+      <div class="song-title">Kasih Putih — Glenn Fredly</div>
+      <div class="song-artist" id="songStatus">sedang diputar...</div>
+    </div>
+    <button class="toggle-btn" id="toggleBtn" onclick="toggleMusic()">⏸</button>
+  </div>
+
+  <div id="yt-wrap" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;">
+    <iframe id="yt-frame" width="1" height="1"
+      src="https://www.youtube.com/embed/3Qiv7UhkqYeBExD6gZ1m3k?autoplay=1&loop=1&playlist=3Qiv7UhkqYeBExD6gZ1m3k&controls=0&mute=0&enablejsapi=1"
+      allow="autoplay; encrypted-media" allowfullscreen frameborder="0"></iframe>
+  </div>
+
+  <!-- SLIDE 1 -->
+  <div class="slide active" id="slide-1">
+    <canvas id="confetti-canvas"></canvas>
+    <div class="s1-hello">Happy Birthday</div>
+    <div class="s1-name">T A U F I K</div>
+    <div class="s1-line"></div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide" id="slide-2">
+    <svg width="300" height="320" viewBox="0 0 300 320">
+      <ellipse cx="40" cy="44" rx="32" ry="16" fill="white" opacity="0.9"/>
+      <ellipse cx="62" cy="36" rx="24" ry="14" fill="white" opacity="0.9"/>
+      <ellipse cx="258" cy="54" rx="30" ry="14" fill="white" opacity="0.8"/>
+      <ellipse cx="278" cy="46" rx="22" ry="12" fill="white" opacity="0.8"/>
+      <ellipse cx="150" cy="28" rx="22" ry="10" fill="white" opacity="0.7"/>
+      <g style="animation: birdFloat 3s ease-in-out infinite;">
+        <ellipse cx="150" cy="100" rx="20" ry="11" fill="#8B6070"/>
+        <ellipse cx="166" cy="97" rx="9" ry="6" fill="#a07888"/>
+        <circle cx="168" cy="95" r="2.2" fill="white"/>
+        <circle cx="168.5" cy="95" r="1" fill="#333"/>
+        <path d="M173 96 L178 98 L173 100Z" fill="#c4a882"/>
+        <path d="M146 96 Q132 78 118 86 Q130 94 146 96Z" fill="#7a5060" stroke="none"/>
+        <path d="M154 96 Q168 78 182 86 Q170 94 154 96Z" fill="#7a5060" stroke="none"/>
+        <path d="M130 104 Q122 114 126 118 Q132 110 138 106Z" fill="#7a5060"/>
+        <line x1="150" y1="112" x2="150" y2="162" stroke="#c0a0a0" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <g style="transform-origin:150px 162px; animation:swingEnv 2.2s ease-in-out infinite alternate;">
+          <rect x="124" y="162" width="52" height="36" rx="4" fill="#fdf6f0" stroke="#c4a882" stroke-width="1.5"/>
+          <path d="M124 162 L150 182 L176 162Z" fill="#f0e0d0" stroke="#c4a882" stroke-width="1"/>
+          <line x1="134" y1="190" x2="166" y2="190" stroke="#e0c8b8" stroke-width="0.8"/>
+          <line x1="134" y1="194" x2="158" y2="194" stroke="#e0c8b8" stroke-width="0.8"/>
+          <circle cx="150" cy="188" r="6" fill="#c4a882" opacity="0.85"/>
+          <text x="150" y="192" text-anchor="middle" font-size="8" fill="#fff5f0" font-family="Georgia">T</text>
+        </g>
+      </g>
+    </svg>
+    <div class="slide2-caption">Ada sesuatu istimewa untukmu...</div>
+  </div>
+
+  <!-- SLIDE 3 -->
+  <div class="slide" id="slide-3">
+    <div class="gift-circle">🎁</div>
+    <div class="from-text">Ada sesuatu buatmu nih<br>dari Tantri 🌸</div>
+    <div class="from-sub">spesial, hanya untukmu</div>
+  </div>
+
+  <!-- SLIDE 4 -->
+  <div class="slide" id="slide-4">
+    <svg width="180" height="120" viewBox="0 0 180 120" style="margin-bottom:28px; animation:floatEnv 3s ease-in-out infinite;">
+      <rect x="10" y="36" width="160" height="84" rx="6" fill="#fdf6f0" stroke="#c4a882" stroke-width="1.5"/>
+      <path d="M10 36 L90 18 L170 36" fill="none" stroke="#c4a882" stroke-width="1.5"/>
+      <path d="M10 36 L90 80 L170 36Z" fill="#f5e8d8" opacity="0.6"/>
+      <line x1="30" y1="82" x2="150" y2="82" stroke="#e0c8b8" stroke-width="0.8"/>
+      <line x1="30" y1="92" x2="118" y2="92" stroke="#e0c8b8" stroke-width="0.8"/>
+      <circle cx="90" cy="98" r="10" fill="#c4a882" opacity="0.8"/>
+      <text x="90" y="102" text-anchor="middle" font-size="11" fill="#fff5f0" font-family="Georgia">T</text>
+    </svg>
+    <button class="open-btn" onclick="goToSlide(5)">Open</button>
+    <div class="open-hint">tap untuk membuka surat</div>
+  </div>
+
+  <!-- SLIDE 5 -->
+  <div class="slide" id="slide-5">
+    <div class="letter-paper">
+      <div class="heart-deco">🌸</div>
+      <div class="letter-date">Untuk Taufik, di hari istimewamu</div>
+      <div class="letter-body">
+        <p>Heyy Taufik sayang,</p>
+        <p>Selamat ulang tahun ya! 🎂</p>
+        <p>Semoga di usiamu yang baru ini, kamu selalu diberi kesehatan, kebahagiaan, dan semua yang kamu impikan bisa terwujud.</p>
+        <p>Terima kasih sudah ada, terima kasih sudah jadi kamu yang apa adanya. Kamu berarti banget buat aku.</p>
+        <p>Semoga tahun ini jadi tahun yang paling indah buatmu!</p>
+      </div>
+      <div class="letter-sign">— dengan cinta, Tantri 🌸</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 -->
+  <div class="slide photo-slide" id="slide-6">
+    <div class="photo-frame" id="frame6">
+      <div class="photo-placeholder">📷</div>
+      <div class="photo-placeholder-text">Foto 1</div>
+    </div>
+    <div class="photo-caption">kenangan terindah kita 🌸</div>
+    <label class="upload-label">Ganti foto ini<input type="file" accept="image/*" style="display:none" onchange="loadPhoto(event,'frame6')"></label>
+  </div>
+
+  <!-- SLIDE 7 -->
+  <div class="slide photo-slide" id="slide-7">
+    <div class="photo-frame" id="frame7">
+      <div class="photo-placeholder">📷</div>
+      <div class="photo-placeholder-text">Foto 2</div>
+    </div>
+    <div class="photo-caption">momen favoritku bersamamu</div>
+    <label class="upload-label">Ganti foto ini<input type="file" accept="image/*" style="display:none" onchange="loadPhoto(event,'frame7')"></label>
+  </div>
+
+  <!-- SLIDE 8 -->
+  <div class="slide" id="slide-8">
+    <div class="video-frame" id="videoFrame">
+      <div class="play-btn-big"><span class="play-icon">▶</span></div>
+      <div class="video-placeholder-text">Video kita 🎬</div>
+    </div>
+    <label class="upload-label">Upload video<input type="file" accept="video/*" style="display:none" onchange="loadVideo(event)"></label>
+  </div>
+
+  <!-- SLIDE 9 -->
+  <div class="slide" id="slide-9">
+    <div class="s9-deco-top"></div>
+    <div class="s9-ornament">✦ &nbsp; ✦ &nbsp; ✦</div>
+    <div class="s9-quote">Aku bersyukur banget bisa mengenalmu, dan aku selalu berdoa yang terbaik untukmu setiap hari.</div>
+    <div class="s9-sign">Selamat ulang tahun, Taufik<br>— dari Tantri, dengan segenap hati</div>
+    <div class="s9-divider"></div>
+  </div>
+
+</div>
+
+<button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>‹</button>
+<div class="dots" id="dots"></div>
+<button class="nav-btn" id="btn-next" onclick="changeSlide(1)">›</button>
+
+<script>
+const TOTAL = 9;
+let current = 1;
+let musicPlaying = true;
+
+const dotsEl = document.getElementById('dots');
+for(let i=1;i<=TOTAL;i++){
+  const d=document.createElement('div');
+  d.className='dot'+(i===1?' active':'');
+  d.onclick=()=>goToSlide(i);
+  dotsEl.appendChild(d);
+}
+
+function toggleMusic(){
+  const frame=document.getElementById('yt-frame');
+  const btn=document.getElementById('toggleBtn');
+  const note=document.getElementById('musicNote');
+  const status=document.getElementById('songStatus');
+  if(musicPlaying){
+    frame.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}','*');
+    btn.textContent='▶'; note.style.animationPlayState='paused'; status.textContent='dijeda'; musicPlaying=false;
+  } else {
+    frame.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}','*');
+    btn.textContent='⏸'; note.style.animationPlayState='running'; status.textContent='sedang diputar...'; musicPlaying=true;
+  }
+}
+
+function goToSlide(n){
+  document.querySelector('#slide-'+current).classList.remove('active');
+  dotsEl.children[current-1].classList.remove('active');
+  current=n;
+  const el=document.querySelector('#slide-'+current);
+  el.classList.add('active');
+  dotsEl.children[current-1].classList.add('active');
+  document.getElementById('btn-prev').disabled=current===1;
+  document.getElementById('btn-next').disabled=current===TOTAL;
+  if(current===1) startConfetti();
+}
+
+function changeSlide(dir){
+  const n=current+dir; if(n<1||n>TOTAL) return; goToSlide(n);
+}
+
+let sx=0;
+document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{
+  const d=sx-e.changedTouches[0].clientX;
+  if(Math.abs(d)>40) changeSlide(d>0?1:-1);
+},{passive:true});
+
+function loadPhoto(event,frameId){
+  const file=event.target.files[0]; if(!file) return;
+  const frame=document.getElementById(frameId); frame.innerHTML='';
+  const img=document.createElement('img'); img.src=URL.createObjectURL(file); frame.appendChild(img);
+}
+function loadVideo(event){
+  const file=event.target.files[0]; if(!file) return;
+  const frame=document.getElementById('videoFrame'); frame.innerHTML='';
+  const v=document.createElement('video'); v.src=URL.createObjectURL(file); v.controls=true;
+  v.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:12px;'; frame.appendChild(v);
+}
+
+let confettiRunning=false;
+function startConfetti(){
+  if(confettiRunning) return; confettiRunning=true;
+  const canvas=document.getElementById('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  const colors=['#c4a882','#d4908a','#9a6070','#e8d0b8','#b8866a','#f0d8cc','#d4b0a8'];
+  const pieces=Array.from({length:90},()=>({
+    x:Math.random()*canvas.width, y:-10-Math.random()*200,
+    r:3+Math.random()*5, color:colors[Math.floor(Math.random()*colors.length)],
+    vy:1.5+Math.random()*2.5, vx:-1+Math.random()*2,
+    angle:Math.random()*360, spin:-2+Math.random()*4,
+    shape:Math.random()>0.5?'rect':'circle'
+  }));
+  function draw(){
+    if(current!==1){ctx.clearRect(0,0,canvas.width,canvas.height);confettiRunning=false;return;}
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.angle*Math.PI/180);
+      ctx.fillStyle=p.color; ctx.globalAlpha=0.85;
+      if(p.shape==='rect'){ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r);}
+      else{ctx.beginPath();ctx.arc(0,0,p.r,0,Math.PI*2);ctx.fill();}
+      ctx.restore();
+      p.y+=p.vy; p.x+=p.vx; p.angle+=p.spin;
+      if(p.y>canvas.height+10) p.y=-10;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+startConfetti();
+</script>
+</body>
+</html>
